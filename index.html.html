@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Early Crop — Control Presupuestario T2025</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #131e30;
+  --surface:   #1a2844;
+  --surface2:  #213258;
+  --border:    #2d4170;
+  --text:      #e4ecf8;
+  --text-dim:  #8fabd4;
+  --text-muted:#5a7aaa;
+  --accent:    #4a8ee8;
+  --accent2:   #6aaaf0;
+  --green:     #4ade80;
+  --green2:    #27a050;
+  --red:       #f87171;
+  --orange:    #f0a030;
+  --purple:    #c080e0;
+  --yellow:    #f0c040;
+
+  /* chart colors */
+  --fresco:    #4a8ee8;
+  --iqf:       #a0c8f8;
+  --costo:     #f0a030;
+  --lim-fr:    #3abf6a;
+  --lim-ind:   #27a050;
+}
+
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  user-select: none;
+}
+
+/* ── DECK ── */
+.deck { width: 100vw; height: 100vh; position: relative; }
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 48px 64px 36px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease;
+  overflow: hidden;
+}
+.slide.active { opacity: 1; pointer-events: all; }
+
+/* ── SHARED HEADER ── */
+.slide-header { margin-bottom: 28px; }
+.eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: 6px;
+}
+.slide-title { font-size: clamp(22px,2.4vw,32px); font-weight: 300; letter-spacing: -.02em; line-height: 1.15; }
+.slide-title strong { font-weight: 600; }
+.slide-subtitle { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+
+/* ── NAV DOTS ── */
+#nav {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 100;
+}
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.dot.active { background: var(--accent); transform: scale(1.3); }
+
+/* ── SLIDE COUNTER ── */
+#counter {
+  position: fixed;
+  bottom: 20px;
+  right: 36px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  z-index: 100;
+}
+
+/* ── ARROWS ── */
+.arrow {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+  transition: background .2s, color .2s;
+}
+.arrow:hover { background: var(--surface2); color: var(--text); }
+#prev { left: 16px; }
+#next { right: 16px; }
+
+/* ────────────────────────────────────────────
+   SLIDE 1 — COVER
+──────────────────────────────────────────── */
+#s1 {
+  background: var(--bg);
+  justify-content: center;
+  align-items: flex-start;
+  position: relative;
+}
+#s1::before {
+  content: '';
+  position: absolute;
+  top: -120px; right: -120px;
+  width: 520px; height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(74,142,232,.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+#s1::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; left: 30%;
+  width: 360px; height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(74,222,128,.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cover-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: 20px;
+}
+.cover-title {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 300;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  margin-bottom: 24px;
+}
+.cover-title strong { font-weight: 600; color: var(--accent2); }
+.cover-desc { font-size: 15px; color: var(--text-dim); max-width: 480px; line-height: 1.6; margin-bottom: 40px; }
+.cover-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+.pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+/* ────────────────────────────────────────────
+   REUSABLE COMPONENTS
+──────────────────────────────────────────── */
+/* KPI grid */
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 16px;
+}
+.kpi-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .08em; }
+.kpi-value { font-size: clamp(20px,2vw,28px); font-weight: 600; letter-spacing: -.02em; margin-bottom: 4px; }
+.kpi-sub { font-size: 11px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+.kpi-sub.pos { color: var(--green); }
+.kpi-sub.neg { color: var(--red); }
+
+/* Table */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.data-table th {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text-muted);
+  padding: 8px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+}
+.data-table th:first-child { text-align: left; }
+.data-table td {
+  padding: 9px 10px;
+  text-align: right;
+  border-bottom: 1px solid rgba(45,65,112,.5);
+  color: var(--text-dim);
+}
+.data-table td:first-child { text-align: left; color: var(--text); }
+.data-table tr:last-child td { border-bottom: none; color: var(--text); font-weight: 500; }
+.data-table tr.total-row td { border-top: 1px solid var(--border); color: var(--text); font-weight: 600; padding-top: 10px; }
+.badge {
+  display: inline-flex; align-items: center;
+  font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+  padding: 2px 8px; border-radius: 20px;
+}
+.badge.pos { background: rgba(74,222,128,.1); color: #4ade80; border: 1px solid rgba(74,222,128,.2); }
+.badge.mid { background: rgba(74,142,232,.1); color: #4a8ee8; border: 1px solid rgba(74,142,232,.2); }
+.badge.low { background: rgba(248,113,113,.1); color: #f87171; border: 1px solid rgba(248,113,113,.2); }
+
+/* Surface card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 20px;
+}
+
+/* Section label */
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* Legend */
+.legend { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+.legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-dim); }
+.legend-dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+
+/* ────────────────────────────────────────────
+   CLUSTERED-STACKED BAR CHART (CSS)
+──────────────────────────────────────────── */
+.chart-area {
+  position: relative;
+  padding-left: 44px;
+}
+.gridlines {
+  position: absolute;
+  top: 0; left: 44px; right: 0; bottom: 0;
+  pointer-events: none;
+}
+.gridline {
+  position: absolute; left: 0; right: 0;
+  height: 1px; background: var(--border); opacity: .5;
+}
+.gridline-label {
+  position: absolute; left: -40px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--text-muted);
+  transform: translateY(50%);
+}
+.chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.udn-group {
+  display: flex; flex-direction: column; align-items: center;
+  flex: 1;
+}
+.bars { display: flex; align-items: flex-end; gap: 5px; }
+.bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; position: relative; }
+.bar-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--text-dim);
+  margin-bottom: 4px; white-space: nowrap;
+}
+.bar-stack {
+  display: flex; flex-direction: column;
+  border-radius: 5px 5px 0 0; overflow: hidden;
+  position: relative;
+}
+.seg-fresco { background: var(--fresco); width: 100%; }
+.seg-iqf    { background: var(--iqf);    width: 100%; }
+.seg-lim-fr { background: var(--lim-fr); width: 100%; }
+.seg-lim-ind{ background: var(--lim-ind);width: 100%; }
+.bar-costo  { background: var(--costo); border-radius: 5px 5px 0 0; }
+.udn-label  { font-size: 12px; color: var(--text-dim); margin-top: 8px; text-align: center; }
+.udn-empresa{ font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+/* ────────────────────────────────────────────
+   SLIDE 2 — RESUMEN EJECUTIVO
+──────────────────────────────────────────── */
+.waterfall {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.wf-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+  position: relative;
+}
+.wf-item::after {
+  content: '→';
+  position: absolute;
+  right: -14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.wf-item:last-child::after { display: none; }
+.wf-label { font-size: 10px; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .08em; font-family: 'DM Mono', monospace; }
+.wf-val { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.wf-ppto { font-size: 10px; color: var(--text-muted); margin-top: 3px; font-family: 'DM Mono', monospace; }
+.wf-item.highlight { border-color: var(--accent); background: rgba(74,142,232,.07); }
+.wf-item.final { border-color: var(--green); background: rgba(74,222,128,.07); }
+
+/* ────────────────────────────────────────────
+   SLIDE 3 — INGRESOS
+──────────────────────────────────────────── */
+.horiz-bar-wrap { margin-bottom: 8px; }
+.horiz-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.horiz-label { font-size: 12px; color: var(--text-dim); width: 130px; flex-shrink: 0; text-align: right; }
+.horiz-track { flex: 1; height: 22px; background: var(--surface2); border-radius: 4px; overflow: hidden; display: flex; }
+.horiz-seg { height: 100%; transition: width .4s; }
+.horiz-val { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-dim); width: 52px; text-align: right; flex-shrink: 0; }
+
+/* ────────────────────────────────────────────
+   SLIDE 7 — CONSOLIDADO
+──────────────────────────────────────────── */
+.cascade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.cascade-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cascade-row { display: flex; align-items: center; gap: 12px; }
+.cascade-name { font-size: 12px; color: var(--text-dim); width: 120px; flex-shrink: 0; }
+.cascade-bar-wrap { flex: 1; height: 28px; background: var(--surface2); border-radius: 5px; overflow: hidden; }
+.cascade-bar { height: 100%; border-radius: 5px; display: flex; align-items: center; padding-left: 10px; font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; color: white; }
+.cascade-pct { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted); width: 50px; text-align: right; }
+
+/* ────────────────────────────────────────────
+   SLIDE 8 — LECCIONES
+──────────────────────────────────────────── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.lessons-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+.lessons-box h3 {
+  font-size: 13px; font-weight: 600; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.lessons-box ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.lessons-box li {
+  font-size: 12.5px; color: var(--text-dim); line-height: 1.5;
+  padding-left: 16px; position: relative;
+}
+.lessons-box li::before {
+  content: '';
+  position: absolute; left: 0; top: 8px;
+  width: 5px; height: 5px; border-radius: 50%;
+}
+.box-green { border-color: rgba(74,222,128,.25); }
+.box-green li::before { background: var(--green); }
+.box-green h3 { color: var(--green); }
+.box-orange { border-color: rgba(240,160,48,.25); }
+.box-orange li::before { background: var(--orange); }
+.box-orange h3 { color: var(--orange); }
+
+/* ────────────────────────────────────────────
+   SLIDE 9 — CIERRE
+──────────────────────────────────────────── */
+#s9 {
+  justify-content: center; align-items: center; text-align: center;
+  background: var(--bg); position: relative;
+}
+#s9::before {
+  content: '';
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(74,142,232,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.closing-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--accent2); margin-bottom: 20px;
+}
+.closing-title {
+  font-size: clamp(48px,6vw,80px);
+  font-weight: 300; letter-spacing: -.04em;
+  color: var(--text); margin-bottom: 16px;
+}
+.closing-sub { font-size: 14px; color: var(--text-muted); }
+
+/* alert banner */
+.alert-banner {
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 12.5px;
+  margin-bottom: 16px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.alert-warning { background: rgba(240,192,64,.08); border: 1px solid rgba(240,192,64,.25); color: #e8c84a; }
+.alert-success  { background: rgba(74,222,128,.07); border: 1px solid rgba(74,222,128,.2);  color: var(--green); }
+
+/* two-panel layout */
+.two-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+/* divider */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+<!-- ══════════════════════════════════════════
+     SLIDE 1 — COVER
+══════════════════════════════════════════ -->
+<div class="slide active" id="s1">
+  <div style="max-width:620px; margin-top: auto; margin-bottom: auto;">
+    <div class="cover-tag">Early Crop Group · Directorio</div>
+    <h1 class="cover-title">Control<br><strong>Presupuestario</strong></h1>
+    <p class="cover-desc">Revisión de resultados de la Temporada 2025 — ingresos, márgenes por UDN, y aprendizajes para T2026.</p>
+    <div class="cover-pills">
+      <span class="pill">Temporada 2025</span>
+      <span class="pill">Arándano · Limón</span>
+      <span class="pill">Empaque · Genética</span>
+      <span class="pill">USD M</span>
+    </div>
+  </div>
+  <div style="position:absolute; bottom: 56px; left: 64px; font-family:'DM Mono',monospace; font-size:11px; color:var(--text-muted);">
+    Early Crop S.A. — Uso interno
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 2 — RESUMEN EJECUTIVO
+══════════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="slide-header">
+    <div class="eyebrow">Temporada 2025 · Resumen</div>
+    <h2 class="slide-title"><strong>Resumen Ejecutivo</strong></h2>
+    <p class="slide-subtitle">Cascada de resultados — valores reales vs presupuesto</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Ingresos Totales</div>
+      <div class="kpi-value" style="color:var(--accent2)">USD 19.1M</div>
+      <div class="kpi-sub">Ppto: <span style="color:var(--text-muted)">[completar]</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Arándano</div>
+      <div class="kpi-value" style="color:var(--fresco)">USD 10.6M</div>
+      <div class="kpi-sub">56% del total</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Limón</div>
+      <div class="kpi-value" style="color:var(--lim-fr)">USD 7.0M</div>
+      <div class="kpi-sub">37% del total</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">EBITDA</div>
+      <div class="kpi-value" style="color:var(--text-muted)">[completar]</div>
+      <div class="kpi-sub">GAV pendiente</div>
+    </div>
+  </div>
+
+  <div class="waterfall">
+    <div class="wf-item">
+      <div class="wf-label">Ingresos</div>
+      <div class="wf-val" style="color:var(--accent2)">19.1M</div>
+      <div class="wf-ppto">Ppto [—]</div>
+    </div>
+    <div class="wf-item">
+      <div class="wf-label">(-) Costo Ventas</div>
+      <div class="wf-val" style="color:var(--red)">14.2M</div>
+      <div class="wf-ppto">Ppto [—]</div>
+    </div>
+    <div class="wf-item highlight">
+      <div class="wf-label">Margen Bruto</div>
+      <div class="wf-val" style="color:var(--accent2)">~4.9M</div>
+      <div class="wf-ppto">~26%</div>
+    </div>
+    <div class="wf-item">
+      <div class="wf-label">(-) GAV</div>
+      <div class="wf-val" style="color:var(--text-muted)">[—]</div>
+      <div class="wf-ppto">Ppto [—]</div>
+    </div>
+    <div class="wf-item final">
+      <div class="wf-label">EBITDA</div>
+      <div class="wf-val" style="color:var(--green)">[—]</div>
+      <div class="wf-ppto">Ppto [—]</div>
+    </div>
+  </div>
+
+  <div class="card" style="flex:1; overflow:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Línea</th>
+          <th>Real</th>
+          <th>Presupuesto</th>
+          <th>Desvío %</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Arándano (ingresos)</td><td>6.50M</td><td>[PPTO]</td><td>—</td></tr>
+        <tr><td>Limón (ingresos)</td><td>2.42M</td><td>[PPTO]</td><td>—</td></tr>
+        <tr><td>Empaque + Genética</td><td>2.69M</td><td>[PPTO]</td><td>—</td></tr>
+        <tr><td>Early Crop (comerc.)</td><td>7.66M</td><td>[PPTO]</td><td>—</td></tr>
+        <tr class="total-row"><td>Ingresos Totales</td><td>19.07M</td><td>[PPTO]</td><td>—</td></tr>
+        <tr><td>(-) Costo de Ventas</td><td>~14.2M</td><td>[PPTO]</td><td>—</td></tr>
+        <tr><td>(-) GAV</td><td>[completar]</td><td>[PPTO]</td><td>—</td></tr>
+        <tr class="total-row"><td>EBITDA</td><td>[completar]</td><td>[PPTO]</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 3 — INGRESOS POR PRODUCTO
+══════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="slide-header">
+    <div class="eyebrow">Temporada 2025 · Ingresos</div>
+    <h2 class="slide-title"><strong>Ingresos por Producto</strong> y Mercado</h2>
+    <p class="slide-subtitle">Exportación vs mercado interno · USD 19.07M total</p>
+  </div>
+
+  <div class="two-panel" style="flex:1; align-items:stretch;">
+    <!-- Left: horizontal bar chart -->
+    <div class="card" style="display:flex; flex-direction:column; justify-content:center; gap:10px;">
+      <div class="section-label">Composición de ingresos</div>
+      <!-- max = 8.0M → 100% = 8.0 -->
+      <div class="horiz-row">
+        <span class="horiz-label">Arándano Fr. Expo</span>
+        <div class="horiz-track"><div class="horiz-seg" style="width:100%;background:#4a8ee8;"></div></div>
+        <span class="horiz-val">8.00M</span>
+      </div>
+      <div class="horiz-row">
+        <span class="horiz-label">Limón Fresco</span>
+        <div class="horiz-track"><div class="horiz-seg" style="width:76%;background:#3abf6a;"></div></div>
+        <span class="horiz-val">6.10M</span>
+      </div>
+      <div class="horiz-row">
+        <span class="horiz-label">Arándano Fr. Dom.</span>
+        <div class="horiz-track"><div class="horiz-seg" style="width:16%;background:#7ab0f0;"></div></div>
+        <span class="horiz-val">1.30M</span>
+      </div>
+      <div class="horiz-row">
+        <span class="horiz-label">Limón Industria</span>
+        <div class="horiz-track"><div class="horiz-seg" style="width:11%;background:#27a050;"></div></div>
+        <span class="horiz-val">0.90M</span>
+      </div>
+      <div class="horiz-row">
+        <span class="horiz-label">Arándano IQF Expo</span>
+        <div class="horiz-track"><div class="horiz-seg" style="width:4%;background:#2d6fd4;"></div></div>
+        <span class="horiz-val">0.34M</span>
+      </div>
+      <div class="horiz-row">
+        <span class="horiz-label">Arándano IQF Dom.</span>
+        <div class="horiz-track"><div class="horiz-seg" style="width:12%;background:#5090e0;"></div></div>
+        <span class="horiz-val">0.96M</span>
+      </div>
+      <div class="horiz-row">
+        <span class="horiz-label">Empaque</span>
+        <div class="horiz-track"><div class="horiz-seg" style="width:15%;background:#f0a030;"></div></div>
+        <span class="horiz-val">1.17M</span>
+      </div>
+      <div class="horiz-row">
+        <span class="horiz-label">Early Genetics</span>
+        <div class="horiz-track"><div class="horiz-seg" style="width:4%;background:#c080e0;"></div></div>
+        <span class="horiz-val">0.30M</span>
+      </div>
+    </div>
+
+    <!-- Right: detail table -->
+    <div class="card" style="display:flex; flex-direction:column; gap:0;">
+      <div class="section-label">Detalle por canal</div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Producto</th><th>Expo</th><th>Dom.</th><th>Total</th><th>Ppto</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Arándano Fresco</td><td>8.00M</td><td>1.30M</td><td>9.30M</td><td>[—]</td></tr>
+          <tr><td>Arándano IQF</td><td>0.34M</td><td>0.96M</td><td>1.30M</td><td>[—]</td></tr>
+          <tr><td>Limón Fresco</td><td>—</td><td>6.10M</td><td>6.10M</td><td>[—]</td></tr>
+          <tr><td>Limón Industria</td><td>—</td><td>0.90M</td><td>0.90M</td><td>[—]</td></tr>
+          <tr><td>Empaque (Green Pack)</td><td>—</td><td>1.17M</td><td>1.17M</td><td>[—]</td></tr>
+          <tr><td>Early Genetics</td><td>—</td><td>0.30M</td><td>0.30M</td><td>[—]</td></tr>
+          <tr class="total-row"><td>Total</td><td>8.34M</td><td>10.73M</td><td>19.07M</td><td>[—]</td></tr>
+        </tbody>
+      </table>
+      <div class="divider"></div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">
+        Exportación representa el <strong style="color:var(--accent2)">44%</strong> del total. El arándano fresco de exportación es la línea individual más relevante con <strong style="color:var(--fresco)">USD 8.0M</strong>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 4 — ARÁNDANO POR UDN
+══════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="slide-header">
+    <div class="eyebrow">Temporada 2025 · Arándano</div>
+    <h2 class="slide-title"><strong>Resultados por UDN</strong> — Arándano</h2>
+    <p class="slide-subtitle">Ingresos Fresco + IQF (apilados) vs Costos · USD M</p>
+  </div>
+
+  <div class="two-panel" style="flex:1; align-items:stretch;">
+    <!-- Chart -->
+    <div class="card" style="display:flex; flex-direction:column;">
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--fresco)"></div>Ing. Fresco</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--iqf)"></div>Ing. IQF</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--costo)"></div>Costos</div>
+      </div>
+      <div class="chart-area" style="flex:1;">
+        <!-- scale: 260px height, max ~3.0M → 1M = 86.7px -->
+        <div class="gridlines" style="bottom:0; top:0;">
+          <div class="gridline" style="bottom:87px;"><span class="gridline-label">1.0M</span></div>
+          <div class="gridline" style="bottom:173px;"><span class="gridline-label">2.0M</span></div>
+          <div class="gridline" style="bottom:260px;"><span class="gridline-label">3.0M</span></div>
+        </div>
+        <div class="chart" style="height:280px; padding-bottom:0;">
+          <!-- PDJ: fresco 2.70, iqf 0.30 → stack 260px; costo 2.0 → 173px -->
+          <div class="udn-group">
+            <div class="bars">
+              <div class="bar-col">
+                <div class="bar-value">3.0M</div>
+                <div class="bar-stack" style="height:260px; width:38px;">
+                  <div class="seg-iqf" style="height:26px;"></div>
+                  <div class="seg-fresco" style="height:234px;"></div>
+                </div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-value">2.0M</div>
+                <div class="bar-costo" style="height:173px; width:38px;"></div>
+              </div>
+            </div>
+            <div class="udn-label">PDJ</div>
+          </div>
+          <!-- La Loma: fresco 1.45, iqf 0.16 → 139px; costo 1.03 → 89px -->
+          <div class="udn-group">
+            <div class="bars">
+              <div class="bar-col">
+                <div class="bar-value">1.61M</div>
+                <div class="bar-stack" style="height:139px; width:38px;">
+                  <div class="seg-iqf" style="height:14px;"></div>
+                  <div class="seg-fresco" style="height:125px;"></div>
+                </div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-value">1.03M</div>
+                <div class="bar-costo" style="height:89px; width:38px;"></div>
+              </div>
+            </div>
+            <div class="udn-label">La Loma</div>
+          </div>
+          <!-- La Angostura: fresco 0.50, iqf 0.60 → 95px; costo 0.65 → 56px -->
+          <div class="udn-group">
+            <div class="bars">
+              <div class="bar-col">
+                <div class="bar-value">1.1M</div>
+                <div class="bar-stack" style="height:95px; width:38px;">
+                  <div class="seg-iqf" style="height:52px;"></div>
+                  <div class="seg-fresco" style="height:43px;"></div>
+                </div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-value">0.65M</div>
+                <div class="bar-costo" style="height:56px; width:38px;"></div>
+              </div>
+            </div>
+            <div class="udn-label">La Angostura</div>
+          </div>
+          <!-- Palma Sola: fresco 0.63, iqf 0.16 → 68px; costo 0.60 → 52px -->
+          <div class="udn-group">
+            <div class="bars">
+              <div class="bar-col">
+                <div class="bar-value">0.79M</div>
+                <div class="bar-stack" style="height:68px; width:38px;">
+                  <div class="seg-iqf" style="height:14px;"></div>
+                  <div class="seg-fresco" style="height:54px;"></div>
+                </div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-value">0.60M</div>
+                <div class="bar-costo" style="height:52px; width:38px;"></div>
+              </div>
+            </div>
+            <div class="udn-label">Palma Sola</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table + note -->
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>UDN</th><th>Ingresos</th><th>Costos</th><th>Mg. Bruto</th><th>%</th></tr></thead>
+          <tbody>
+            <tr><td>PDJ</td><td>3.00M</td><td>2.00M</td><td>1.00M</td><td><span class="badge mid">33%</span></td></tr>
+            <tr><td>La Loma</td><td>1.61M</td><td>1.03M</td><td>0.58M</td><td><span class="badge mid">36%</span></td></tr>
+            <tr><td>La Angostura</td><td>1.10M</td><td>0.65M</td><td>0.45M</td><td><span class="badge pos">41%</span></td></tr>
+            <tr><td>Palma Sola</td><td>0.79M</td><td>0.60M</td><td>0.19M</td><td><span class="badge low">24%</span></td></tr>
+            <tr class="total-row"><td>Total</td><td>6.50M</td><td>4.28M</td><td>2.22M</td><td><span class="badge mid">34%</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="background:rgba(74,222,128,.05); border-color:rgba(74,222,128,.2);">
+        <div style="font-size:12.5px; color:var(--text-dim); line-height:1.6;">
+          <strong style="color:var(--green)">La Angostura</strong> lidera eficiencia con 41% de margen.<br>
+          <strong style="color:var(--orange)">Palma Sola</strong> con margen más ajustado (24%) — oportunidad de mejora.
+        </div>
+      </div>
+      <div class="card" style="opacity:.6;">
+        <div style="font-size:11px; color:var(--text-muted);">* Presupuesto por UDN a completar con valores finales.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 5 — LIMÓN POR UDN
+══════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="slide-header">
+    <div class="eyebrow">Temporada 2025 · Limón</div>
+    <h2 class="slide-title"><strong>Resultados por UDN</strong> — Limón</h2>
+    <p class="slide-subtitle">Ingresos Fresco + Industria (apilados) vs Costos · USD M</p>
+  </div>
+
+  <div class="alert-banner alert-warning" style="margin-bottom:14px;">
+    <span style="font-size:15px;">⚠</span>
+    <span>Temporada afectada por eventos climáticos severos (granizo). Los desvíos vs presupuesto estaban contemplados. Proyección T2026: <strong>USD 15M</strong> en limón fresco.</span>
+  </div>
+
+  <div class="two-panel" style="flex:1; align-items:stretch;">
+    <!-- Chart — max ~1.5M → 1M = 140px, height=220px -->
+    <div class="card" style="display:flex; flex-direction:column;">
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--lim-fr)"></div>Ing. Fresco</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--lim-ind)"></div>Ing. Industria</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--costo)"></div>Costos</div>
+      </div>
+      <div class="chart-area" style="flex:1;">
+        <div class="gridlines">
+          <div class="gridline" style="bottom:74px;"><span class="gridline-label">0.5M</span></div>
+          <div class="gridline" style="bottom:148px;"><span class="gridline-label">1.0M</span></div>
+          <div class="gridline" style="bottom:222px;"><span class="gridline-label">1.5M</span></div>
+        </div>
+        <div class="chart" style="height:240px;">
+          <!-- Marzoratti: fresco .93, ind .63 → stack 230px; costo 1.30 → 192px -->
+          <div class="udn-group">
+            <div class="bars">
+              <div class="bar-col">
+                <div class="bar-value">1.56M</div>
+                <div class="bar-stack" style="height:230px; width:38px;">
+                  <div class="seg-lim-ind" style="height:93px;"></div>
+                  <div class="seg-lim-fr" style="height:137px;"></div>
+                </div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-value">1.30M</div>
+                <div class="bar-costo" style="height:192px; width:38px;"></div>
+              </div>
+            </div>
+            <div class="udn-label">Marzoratti</div>
+          </div>
+          <!-- Tajamar: fresco .44, ind .20 → stack 95px; costo .72 → 106px -->
+          <div class="udn-group">
+            <div class="bars">
+              <div class="bar-col">
+                <div class="bar-value">0.64M</div>
+                <div class="bar-stack" style="height:95px; width:38px;">
+                  <div class="seg-lim-ind" style="height:30px;"></div>
+                  <div class="seg-lim-fr" style="height:65px;"></div>
+                </div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-value" style="color:var(--red)">1.30→.72M</div>
+                <div class="bar-costo" style="height:106px; width:38px;"></div>
+              </div>
+            </div>
+            <div class="udn-label">Tajamar</div>
+          </div>
+          <!-- Casanova: fresco .06, ind .06 → stack 18px; costo .29 → 43px -->
+          <div class="udn-group">
+            <div class="bars">
+              <div class="bar-col">
+                <div class="bar-value">0.12M</div>
+                <div class="bar-stack" style="height:18px; width:38px;">
+                  <div class="seg-lim-ind" style="height:9px;"></div>
+                  <div class="seg-lim-fr" style="height:9px;"></div>
+                </div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-value" style="color:var(--red)">0.29M</div>
+                <div class="bar-costo" style="height:43px; width:38px;"></div>
+              </div>
+            </div>
+            <div class="udn-label">Casanova</div>
+          </div>
+          <!-- Monte Grande: fresco .08, ind .02 → stack 15px; costo .38 → 56px -->
+          <div class="udn-group">
+            <div class="bars">
+              <div class="bar-col">
+                <div class="bar-value">0.10M</div>
+                <div class="bar-stack" style="height:15px; width:38px;">
+                  <div class="seg-lim-ind" style="height:3px;"></div>
+                  <div class="seg-lim-fr" style="height:12px;"></div>
+                </div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-value" style="color:var(--red)">0.38M</div>
+                <div class="bar-costo" style="height:56px; width:38px;"></div>
+              </div>
+            </div>
+            <div class="udn-label">Monte Grande</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table + outlook -->
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>UDN</th><th>Fresco</th><th>Ind.</th><th>Costos</th><th>% Mg</th></tr></thead>
+          <tbody>
+            <tr><td>Marzoratti</td><td>0.93M</td><td>0.63M</td><td>1.30M</td><td><span class="badge mid">17%</span></td></tr>
+            <tr><td>Tajamar</td><td>0.44M</td><td>0.20M</td><td>0.72M</td><td><span class="badge low">-13%</span></td></tr>
+            <tr><td>Casanova</td><td>0.06M</td><td>0.06M</td><td>0.29M</td><td><span class="badge low">-142%</span></td></tr>
+            <tr><td>Monte Grande</td><td>0.08M</td><td>0.02M</td><td>0.38M</td><td><span class="badge low">-286%</span></td></tr>
+            <tr class="total-row"><td>Total</td><td>1.51M</td><td>0.91M</td><td>2.69M</td><td><span class="badge low">-11%</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alert-banner alert-success" style="margin-bottom:0;">
+        <span style="font-size:15px;">↗</span>
+        <span><strong>Outlook T2026:</strong> Proyección USD 15M en limón fresco, condicionado a condiciones climáticas normales.</span>
+      </div>
+      <div class="card" style="opacity:.6;">
+        <div style="font-size:11px; color:var(--text-muted);">Márgenes negativos en 3 de 4 UDNs atribuibles al impacto del granizo — contemplado en el presupuesto original.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 6 — EMPAQUE + GENÉTICA
+══════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="slide-header">
+    <div class="eyebrow">Temporada 2025 · Servicios</div>
+    <h2 class="slide-title"><strong>Empaque</strong> y <strong>Early Genetics</strong></h2>
+    <p class="slide-subtitle">Green Pack · servicios de empaque · programa de mejoramiento genético</p>
+  </div>
+
+  <div class="two-panel" style="flex:1;">
+    <!-- Green Pack -->
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <div class="section-label" style="color:var(--orange);">Green Pack — Empaque</div>
+        <div class="kpi-grid" style="grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+          <div class="kpi-card" style="border-color:rgba(240,160,48,.2);">
+            <div class="kpi-label">Ingresos</div>
+            <div class="kpi-value" style="color:var(--orange); font-size:20px;">2.49M</div>
+          </div>
+          <div class="kpi-card" style="border-color:rgba(240,160,48,.2);">
+            <div class="kpi-label">Costos</div>
+            <div class="kpi-value" style="font-size:20px;">2.00M</div>
+          </div>
+          <div class="kpi-card" style="border-color:rgba(240,160,48,.2);">
+            <div class="kpi-label">Margen Bruto</div>
+            <div class="kpi-value" style="color:var(--green); font-size:20px;">0.49M</div>
+          </div>
+          <div class="kpi-card" style="border-color:rgba(240,160,48,.2);">
+            <div class="kpi-label">% Margen</div>
+            <div class="kpi-value" style="color:var(--green); font-size:20px;">20%</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <table class="data-table" style="margin-top:8px;">
+          <thead><tr><th>Servicio</th><th>Ingresos</th><th>%</th></tr></thead>
+          <tbody>
+            <tr><td>Limón</td><td>1.65M</td><td>66%</td></tr>
+            <tr><td>Arándano</td><td>0.84M</td><td>34%</td></tr>
+            <tr class="total-row"><td>Total</td><td>2.49M</td><td>100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Early Genetics -->
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <div class="section-label" style="color:var(--purple);">Early Genetics — Mejoramiento</div>
+        <div class="kpi-grid" style="grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+          <div class="kpi-card" style="border-color:rgba(192,128,224,.2);">
+            <div class="kpi-label">Ingresos</div>
+            <div class="kpi-value" style="color:var(--purple); font-size:20px;">0.20M</div>
+          </div>
+          <div class="kpi-card" style="border-color:rgba(192,128,224,.2);">
+            <div class="kpi-label">Costos</div>
+            <div class="kpi-value" style="font-size:20px;">0.12M</div>
+          </div>
+          <div class="kpi-card" style="border-color:rgba(192,128,224,.2);">
+            <div class="kpi-label">Margen Bruto</div>
+            <div class="kpi-value" style="color:var(--green); font-size:20px;">0.08M</div>
+          </div>
+          <div class="kpi-card" style="border-color:rgba(192,128,224,.2);">
+            <div class="kpi-label">% Margen</div>
+            <div class="kpi-value" style="color:var(--green); font-size:20px;">40%</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <p style="font-size:12.5px; color:var(--text-dim); line-height:1.6; margin-top:8px;">
+          Programa estratégico de mejoramiento genético en arándano. Ingresos por licencias y servicios externos. Inversión de largo plazo con rentabilidad positiva desde T2025.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 7 — CONSOLIDADO
+══════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="slide-header">
+    <div class="eyebrow">Temporada 2025 · Grupo</div>
+    <h2 class="slide-title"><strong>Consolidado del Grupo</strong></h2>
+    <p class="slide-subtitle">Cascada de resultados — Ingresos → Margen Bruto → EBITDA</p>
+  </div>
+
+  <div class="two-panel" style="flex:1; align-items:stretch;">
+    <!-- Cascade visual -->
+    <div class="card" style="display:flex; flex-direction:column; justify-content:center; gap:14px;">
+      <div class="section-label">Cascada de valor</div>
+      <!-- max 19.07 → 100% = 340px -->
+      <div class="cascade-row">
+        <span class="cascade-name">Ingresos Totales</span>
+        <div class="cascade-bar-wrap"><div class="cascade-bar" style="width:100%; background:var(--accent);">19.07M</div></div>
+      </div>
+      <div class="cascade-row">
+        <span class="cascade-name">(-) Costo Ventas</span>
+        <div class="cascade-bar-wrap"><div class="cascade-bar" style="width:74%; background:var(--red);">14.17M</div></div>
+      </div>
+      <div class="cascade-row">
+        <span class="cascade-name">Margen Bruto</span>
+        <div class="cascade-bar-wrap"><div class="cascade-bar" style="width:26%; background:var(--accent2);">~4.9M</div></div>
+      </div>
+      <div class="cascade-row">
+        <span class="cascade-name">(-) GAV</span>
+        <div class="cascade-bar-wrap"><div class="cascade-bar" style="width:30%; background:var(--border); color:var(--text-muted);">[completar]</div></div>
+      </div>
+      <div class="cascade-row">
+        <span class="cascade-name">EBITDA</span>
+        <div class="cascade-bar-wrap"><div class="cascade-bar" style="width:15%; background:var(--green2); color:white;">[completar]</div></div>
+      </div>
+    </div>
+
+    <!-- Detail table -->
+    <div class="card" style="display:flex; flex-direction:column; gap:0;">
+      <div class="section-label">Detalle por línea de negocio</div>
+      <table class="data-table">
+        <thead><tr><th>Línea</th><th>Real</th><th>Ppto</th><th>Desv.%</th></tr></thead>
+        <tbody>
+          <tr><td>Arándano</td><td>6.50M</td><td>[—]</td><td>—</td></tr>
+          <tr><td>Limón</td><td>2.42M</td><td>[—]</td><td>—</td></tr>
+          <tr><td>Empaque + Gen.</td><td>2.49M</td><td>[—]</td><td>—</td></tr>
+          <tr><td>Early Crop comerc.</td><td>7.66M</td><td>[—]</td><td>—</td></tr>
+          <tr class="total-row"><td>Ingresos Totales</td><td>19.07M</td><td>[—]</td><td>—</td></tr>
+          <tr><td>(-) Costo de Ventas</td><td>~14.2M</td><td>[—]</td><td>—</td></tr>
+          <tr class="total-row"><td>Margen Bruto</td><td>~4.9M</td><td>[—]</td><td>—</td></tr>
+          <tr><td>(-) GAV</td><td>[completar]</td><td>[—]</td><td>—</td></tr>
+          <tr class="total-row"><td>EBITDA</td><td>[completar]</td><td>[—]</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="divider"></div>
+      <div style="font-size:11.5px; color:var(--text-muted); line-height:1.6;">
+        * Completar columnas de Presupuesto y GAV/EBITDA con valores finales para cerrar el análisis.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 8 — LECCIONES APRENDIDAS
+══════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="slide-header">
+    <div class="eyebrow">Temporada 2025 · Aprendizajes</div>
+    <h2 class="slide-title"><strong>Lecciones Aprendidas</strong> — Mejoras T2026</h2>
+    <p class="slide-subtitle">Primera temporada con presupuesto integrado del grupo</p>
+  </div>
+
+  <div class="two-col" style="flex:1;">
+    <div class="lessons-box box-green">
+      <h3><span>✔</span> Lo que funcionó bien</h3>
+      <ul>
+        <li>Primera presupuestación integrada del grupo — visibilidad consolidada lograda por primera vez</li>
+        <li>Arándano fresco exportación superó expectativas de precio y volumen</li>
+        <li>Green Pack empaque con margen positivo sostenido (20%)</li>
+        <li>Early Genetics con rentabilidad positiva desde el primer año (40% margen)</li>
+        <li>Presupuesto de limón reflejó correctamente el riesgo climático — no fue sorpresa</li>
+      </ul>
+    </div>
+    <div class="lessons-box box-orange">
+      <h3><span>✎</span> Oportunidades de mejora</h3>
+      <ul>
+        <li>Agregar desglose de costos por fresco/industria para análisis por canal</li>
+        <li>Presupuesto por UDN con detalle de precio y volumen separados</li>
+        <li>Mejorar modelado de riesgo climático con escenarios (base / stress)</li>
+        <li>Cerrar GAV por empresa para calcular EBITDA a nivel UDN</li>
+        <li>Establecer calendario mensual de seguimiento presupuestario</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 9 — CIERRE
+══════════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="closing-tag">Early Crop · T2025</div>
+  <div class="closing-title">Gracias</div>
+  <div class="closing-sub">Preguntas y comentarios del directorio</div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- NAV -->
+<button class="arrow" id="prev">←</button>
+<button class="arrow" id="next">→</button>
+<div id="nav"></div>
+<div id="counter"></div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const nav = document.getElementById('nav');
+const counter = document.getElementById('counter');
+let current = 0;
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(n, slides.length - 1));
+  slides[current].classList.add('active');
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  counter.textContent = `${current + 1} / ${slides.length}`;
+}
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  nav.appendChild(d);
+});
+counter.textContent = `1 / ${slides.length}`;
+
+document.getElementById('prev').onclick = () => goTo(current - 1);
+document.getElementById('next').onclick = () => goTo(current + 1);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goTo(current - 1);
+});
+
+// Swipe support
+let tx = 0;
+document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+document.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) goTo(current + (dx < 0 ? 1 : -1));
+});
+</script>
+</body>
+</html>
